@@ -1,6 +1,6 @@
 # Database schema
 
-The full commented source is [`supabase/migrations/20261230000001_schema.sql`](../supabase/migrations/20261230000001_schema.sql).
+The full commented source is [`supabase/migrations/20261230000001_schema.sql`](../supabase/migrations/20261230000001_schema.sql). [`20261231000001_inr_gst.sql`](../supabase/migrations/20261231000001_inr_gst.sql) then moves all money to rupees and adds `products.gst_rate` and `order_items.gst_rate`.
 
 ```mermaid
 erDiagram
@@ -30,7 +30,7 @@ erDiagram
 | `price_rules`, `volume_tiers` | Set-up, base and area price, and quantity discounts | All |
 | `templates`, `gallery_items` | Starting artwork and showcase. Positions are fractions of the print area | Active rows |
 | `designs`, `cart_items` | Saved artwork with CSV rows, checks and score, and the basket | Own |
-| `orders`, `order_items` | Totals in pence, with snapshots of product, artwork, contact and address | Own |
+| `orders`, `order_items` | Totals in paise (columns keep their `_pence` names), the GST rate of every line, with snapshots of product, artwork, contact and address | Own |
 | `payments`, `order_events` | Payment references and the pipeline history | Own |
 | `proofs`, `proof_events` | Frozen artwork per version, and the append-only approval log | Own |
 | `print_files` | Production file records with SHA-256 checksums | **Never** |
@@ -47,7 +47,7 @@ erDiagram
 | Only one approved version per line | Partial unique index `proofs_one_approved_idx` |
 | Approval log can't be edited | Trigger `proof_events_append_only` |
 | A payment counts once | Row lock in `mark_order_paid`, unique provider reference |
-| Net plus VAT equals gross | Check constraint `totals_add_up` |
+| Net plus GST equals gross | Check constraint `totals_add_up` |
 
 `place_order`, `mark_order_paid`, `issue_proof` and `decide_proof` each run as one transaction. Only the server can call them.
 

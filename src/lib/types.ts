@@ -26,13 +26,14 @@ export interface ProductParams {
   variable_data: boolean;
 }
 
+/** Amounts are paise, before GST. */
 export interface PriceRule { setup_pence: number; base_pence: number; per_cm2_pence: number; min_qty: number; max_qty: number }
 export interface VolumeTier { min_qty: number; discount_pct: number }
 export interface Division { slug: string; name: string; blurb: string; sort: number; active: boolean }
 
 export interface Product {
   id: string; slug: string; division_slug: string; name: string; file_code: string; blurb: string;
-  params: ProductParams; active: boolean; sort: number; account_code: string;
+  params: ProductParams; active: boolean; sort: number; account_code: string; gst_rate: number;
   price: PriceRule; tiers: VolumeTier[]; templates: Template[];
 }
 export interface Template { id: string; name: string; doc: DesignDoc; active: boolean; sort: number }

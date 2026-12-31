@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
-import { configProblem, quote } from "@/lib/pricing";
+import { SELLER_STATE, taxLines } from "@/lib/gst";
+import { configProblem, formatMoney, quote } from "@/lib/pricing";
 import { constrainMove, constrainTransform, isInside, printArea, rescale } from "@/lib/print/geometry";
 import { fitText, mergeText } from "@/lib/print/fit";
 import { hasErrors, preflight, readiness } from "@/lib/print/preflight";
@@ -14,10 +15,10 @@ import { ingest } from "@/server/print/ingest";
 import { config, doc, product, textEl } from "./fixtures";
 
 describe("pricing", () => {
-  it("prices by size, quantity, material and options, VAT included", () => {
+  it("prices by size, quantity, material and options, GST included", () => {
     const q = quote(product, config, 10); // 45 + 400cm2 x 0.1 = 85p
     expect(q.unitNet).toBe(85);
-    expect([q.netPence, q.vatPence, q.grossPence]).toEqual([2050, 410, 2460]);
+    expect([q.netPence, q.vatPence, q.grossPence]).toEqual([2050, 369, 2419]);
     expect(quote(product, { ...config, material: "b", options: { fix: "pins" } }, 10).unitNet).toBe(133.5);
   });
   it("applies the volume discount exactly from the floor", () => {
@@ -32,6 +33,23 @@ describe("pricing", () => {
     expect(configProblem(product, config, 9)).toMatch(/minimum/);
     expect(configProblem(product, config, 10.5)).toMatch(/minimum/);
     expect(configProblem(product, config, 10)).toBeNull();
+  });
+});
+
+describe("GST", () => {
+  it("uses each product's own rate", () => {
+    for (const [rate, tax] of [[5, 103], [12, 246], [18, 369]]) expect(quote({ ...product, gst_rate: rate }, config, 10)).toMatchObject({ gstRate: rate, vatPence: tax, grossPence: 2050 + tax });
+  });
+  it("splits CGST and SGST in the home state, and IGST elsewhere", () => {
+    const items = [{ rate: 18, tax: 101 }, { rate: 5, tax: 50 }, { rate: 18, tax: 200 }];
+    expect(taxLines(items)).toEqual([{ label: "GST at 5%", paise: 50 }, { label: "GST at 18%", paise: 301 }]);
+    expect(taxLines(items, "Goa").map((t) => t.label)).toEqual(["IGST at 5%", "IGST at 18%"]);
+    expect(taxLines(items, SELLER_STATE)).toEqual([{ label: "CGST at 2.5%", paise: 25 }, { label: "SGST at 2.5%", paise: 25 }, { label: "CGST at 9%", paise: 150 }, { label: "SGST at 9%", paise: 151 }]);
+  });
+  it("shows rupees with Indian grouping", () => expect(formatMoney(12345678).replace(/\s/g, "")).toBe("₹1,23,456.78"));
+  it("sends orders above one crore to a person", () => {
+    const dear = { ...product, price: { ...product.price, base_pence: 5_000_000 } };
+    expect(configProblem(dear, config, 1000)).toMatch(/crore/);
   });
 });
 

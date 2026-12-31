@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { GSTIN, STATES } from "@/lib/gst";
 import { MAX_ROWS } from "@/lib/print/csv";
 
 /** Input validation. Anything that reaches a service has passed one of these. */
@@ -39,6 +40,9 @@ export const designSchema = z.object({
 
 export const addressSchema = z.object({
   line1: z.string().trim().min(3, "Enter the first line of the address").max(120), line2: z.string().trim().max(120).default(""),
-  city: z.string().trim().min(2, "Enter the town or city").max(80), postcode: z.string().trim().min(3, "Enter the postcode").max(12),
-  country: z.string().trim().max(60).default("United Kingdom"),
+  city: z.string().trim().min(2, "Enter the town or city").max(80),
+  state: z.enum(STATES, "Choose the state"), postcode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code"),
+  country: z.string().trim().max(60).default("India"),
 });
+
+export const gstinSchema = z.string().trim().toUpperCase().refine((v) => !v || GSTIN.test(v), "Enter a valid 15-character GSTIN, or leave it empty").default("");

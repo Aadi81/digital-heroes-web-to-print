@@ -33,7 +33,7 @@ export async function runSetup(input: SetupInput) {
   if (await isSetUp()) throw new HttpError(409, "Setup has already been done.");
   // The administrator is created last, so a failed run can simply be repeated.
   const db = adminClient();
-  const customer = await account(input.customerEmail, input.customerPassword, "Robin Hale");
+  const customer = await account(input.customerEmail, input.customerPassword, "Aarav Mehta");
   try {
     if (input.samples) await withoutSending(() => sampleOrders(customer));
     const admin = await account(input.adminEmail, input.adminPassword, "Studio Admin");
@@ -49,7 +49,7 @@ const RUNNERS = ["Alex Moreno", "Priya Raghunathan", "Sam Okafor", "Mei Lin", "C
 
 async function sampleOrders(customer: Session) {
   const db = adminClient(), products = await getAllProducts();
-  const address = { line1: "12 Foundry Lane", line2: "", city: "Leeds", postcode: "LS10 1AB", country: "United Kingdom" };
+  const address = { line1: "12 Residency Road", line2: "", city: "Bengaluru", state: "Karnataka" as const, postcode: "560025", country: "India" };
   const contact = { name: customer.name, email: customer.email, phone: "" };
   await db.from("accounts").update({ address }).eq("id", customer.accountId);
 

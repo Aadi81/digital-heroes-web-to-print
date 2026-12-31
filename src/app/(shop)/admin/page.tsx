@@ -1,9 +1,12 @@
+import { Archive, ClipboardList, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, day, StageBadge } from "@/components/badges";
+import { StageIcon } from "@/components/icons";
 import type { JobRow } from "@/components/order-list";
-import { formatPence } from "@/lib/pricing";
+import { formatMoney } from "@/lib/pricing";
 import { STAGES } from "@/lib/status";
+import { PageTitle } from "@/components/page-title";
 import { requirePage } from "@/server/auth";
 import { getCatalogue } from "@/server/services/catalogue";
 import { must } from "@/server/supabase";
@@ -37,8 +40,8 @@ export default async function Jobs({ searchParams }: PageProps<"/admin">) {
   const filtered = Object.entries(f).some(([k, v]) => v && k !== "archived");
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><h1 className="text-5xl">{archived ? "Archive" : "Jobs"}</h1><Link href={archived ? "/admin" : "/admin?archived=1"} className="btn btn-quiet">{archived ? "Back to live jobs" : "Open the archive"}</Link></div>
-      {!archived ? <nav aria-label="Pipeline" className="mb-5 grid grid-cols-3 gap-2 lg:grid-cols-6">{STAGES.map((s, i) => <Link key={s.id} href={link({ stage: f.stage === s.id ? "" : s.id })} aria-current={f.stage === s.id ? "true" : undefined} className="rounded-xl bg-sheet p-3 transition hover:ring-2 hover:ring-ink/30 aria-[current=true]:bg-ink aria-[current=true]:text-white sm:p-4"><span className="block font-display text-3xl font-extrabold tabular-nums">{counts[i]}</span><span className="text-sm font-semibold">{s.name}</span></Link>)}</nav> : null}
+      <PageTitle icon={archived ? <Archive /> : <ClipboardList />} title={archived ? "Archive" : "Jobs"} actions={<Link href={archived ? "/admin" : "/admin?archived=1"} className="btn btn-quiet">{archived ? <ClipboardList /> : <Archive />}{archived ? "Back to live jobs" : "Open the archive"}</Link>} />
+      {!archived ? <nav aria-label="Pipeline" className="mb-5 grid grid-cols-3 gap-2 lg:grid-cols-6">{STAGES.map((s, i) => <Link key={s.id} href={link({ stage: f.stage === s.id ? "" : s.id })} aria-current={f.stage === s.id ? "true" : undefined} className="card card-link group p-3 aria-[current=true]:bg-ink aria-[current=true]:text-white sm:p-4"><StageIcon stage={s.id} className="float-right size-5 text-accent group-aria-[current=true]:text-white" /><span className="block font-display text-3xl font-extrabold tabular-nums">{counts[i]}</span><span className="text-sm font-semibold">{s.name}</span></Link>)}</nav> : null}
       <form className="panel mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
         {archived ? <input type="hidden" name="archived" value="1" /> : null}
         <div className="sm:col-span-2 lg:col-span-1"><label className="label" htmlFor="q">Search</label><input id="q" name="q" type="search" className="field" defaultValue={f.q} placeholder="Order, customer or product" /></div>
@@ -46,16 +49,16 @@ export default async function Jobs({ searchParams }: PageProps<"/admin">) {
         <div><label className="label" htmlFor="division">Product type</label><select id="division" name="division" className="field" defaultValue={f.division}><option value="">Any</option>{divisions.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></div>
         <div><label className="label" htmlFor="ready">Files</label><select id="ready" name="ready" className="field" defaultValue={f.ready}><option value="">Any</option><option value="yes">Unlocked</option><option value="no">Locked</option></select></div>
         <div><label className="label" htmlFor="from">From</label><input id="from" name="from" type="date" className="field" defaultValue={f.from} /></div><div><label className="label" htmlFor="to">To</label><input id="to" name="to" type="date" className="field" defaultValue={f.to} /></div>
-        <button className="btn btn-primary">Filter</button>
+        <button className="btn btn-primary"><Search />Filter</button>
       </form>
       <p className="mb-3 text-sm text-soft" role="status">{total} job{total === 1 ? "" : "s"}{filtered ? <> match. <Link className="link" href={archived ? "/admin?archived=1" : "/admin"}>Clear filters</Link></> : null}</p>
       {jobs.length ? (
         <ul className="space-y-2">{jobs.map((j) => (
-          <li key={j.id}><Link href={`/admin/jobs/${j.order_no}`} className="grid gap-x-5 gap-y-2 rounded-xl bg-sheet p-4 transition hover:ring-2 hover:ring-ink/30 sm:grid-cols-[1fr_auto] lg:grid-cols-[7rem_1.2fr_2fr_9rem_9rem_7rem] lg:items-center">
+          <li key={j.id}><Link href={`/admin/jobs/${j.order_no}`} className="grid gap-x-5 gap-y-2 card card-link p-4 sm:grid-cols-[1fr_auto] lg:grid-cols-[7rem_1.2fr_2fr_9rem_9rem_7rem] lg:items-center">
             <span className="font-bold tabular-nums">{j.order_no}</span><span className="min-w-0 sm:text-right lg:text-left"><span className="block truncate font-semibold">{j.customer_name}</span><span className="block truncate text-sm text-soft">{j.customer_email}</span></span>
             <span className="min-w-0 truncate sm:col-span-2 lg:col-span-1">{j.summary}</span><span><StageBadge stage={j.stage} staff /></span>
             <span className="sm:justify-self-end lg:justify-self-start">{j.ready ? <Badge kind="good">Files unlocked</Badge> : <Badge>{j.payment_status === "unpaid" ? "Not paid" : `Locked, ${j.unlocked}/${j.lines}`}</Badge>}</span>
-            <span className="flex justify-between gap-3 tabular-nums sm:col-span-2 lg:col-span-1 lg:block lg:text-right"><strong>{formatPence(j.gross_pence)}</strong><span className="block text-sm text-soft">{day(j.created_at)}</span></span></Link></li>))}</ul>
+            <span className="flex justify-between gap-3 tabular-nums sm:col-span-2 lg:col-span-1 lg:block lg:text-right"><strong>{formatMoney(j.gross_pence)}</strong><span className="block text-sm text-soft">{day(j.created_at)}</span></span></Link></li>))}</ul>
       ) : <p className="panel text-soft">{filtered ? "No jobs match these filters." : archived ? "Completed jobs you archive are kept here." : "New orders appear here the moment they're placed."}</p>}
       {pages > 1 ? <nav aria-label="Pages" className="mt-6 flex items-center gap-3">{page > 1 ? <Link className="btn btn-quiet" href={link({ page: String(page - 1) })}>Newer</Link> : null}<span className="tabular-nums">Page {page} of {pages}</span>{page < pages ? <Link className="btn btn-quiet" href={link({ page: String(page + 1) })}>Older</Link> : null}</nav> : null}
     </>

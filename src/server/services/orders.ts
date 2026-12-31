@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import type { z } from "zod";
 import type { Stage } from "@/lib/types";
-import { configProblem, quote, VAT_RATE } from "@/lib/pricing";
+import { configProblem, MAX_TOTAL, quote } from "@/lib/pricing";
 import type { Session } from "../auth";
 import { HttpError } from "../http";
 import type { addressSchema } from "../schemas";
@@ -40,14 +40,16 @@ export async function createOrder(session: Session, lines: Line[], details: { co
       product_id: product.id, division_slug: product.division_slug, design_id: design.id, name: design.name, kind: design.kind,
       product: { name: product.name, slug: product.slug, file_code: product.file_code, params: product.params, price: product.price },
       config: design.config, doc: design.doc, rows: checked.rows, quantity, unit_net_pence: q.unitNet, discount_pct: q.discountPct, setup_pence: q.setupPence,
-      net_pence: q.netPence, vat_pence: q.vatPence, gross_pence: q.grossPence, account_code: product.account_code,
+      net_pence: q.netPence, vat_pence: q.vatPence, gross_pence: q.grossPence, gst_rate: q.gstRate, account_code: product.account_code,
       files_expected: 2 * Math.max(1, checked.rows.length),
     };
   }));
   const sum = (key: "net_pence" | "vat_pence" | "gross_pence") => items.reduce((n, i) => n + i[key], 0);
+  const net = sum("net_pence"), tax = sum("vat_pence");
+  if (net + tax > MAX_TOTAL) throw new HttpError(422, "Orders above ₹1 crore need a quote from the studio.");
   return must(await adminClient().rpc("place_order", {
     p_actor_name: session.name, p_items: items,
-    p_order: { account_id: session.accountId, user_id: session.userId, vat_rate: VAT_RATE, net_pence: sum("net_pence"), vat_pence: sum("vat_pence"), gross_pence: sum("gross_pence"),
+    p_order: { account_id: session.accountId, user_id: session.userId, vat_rate: net ? +(tax / net).toFixed(4) : 0, net_pence: net, vat_pence: tax, gross_pence: net + tax,
       contact: details.contact, address: details.address, notes: details.notes, preapproved: details.preapproved, reordered_from: details.reorderedFrom ?? null },
   })) as Order;
 }

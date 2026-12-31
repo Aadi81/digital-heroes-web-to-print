@@ -19,7 +19,7 @@ export async function paymentUrl(order: Order, items: OrderItem[], origin: strin
       mode: "payment", client_reference_id: order.id, metadata: { order_id: order.id }, customer_email: order.contact.email,
       payment_intent_data: { description: `Sixfold ${order.order_no}`, metadata: { order_id: order.id } },
       // Line totals are sent as they are, so Stripe can't round differently from our invoice.
-      line_items: items.map((i) => ({ quantity: 1, price_data: { currency: order.currency.toLowerCase(), unit_amount: i.gross_pence, product_data: { name: `${i.product.name} × ${i.quantity}`, description: `${i.name}, ${i.config.w} × ${i.config.h} mm, VAT included` } } })),
+      line_items: items.map((i) => ({ quantity: 1, price_data: { currency: order.currency.toLowerCase(), unit_amount: i.gross_pence, product_data: { name: `${i.product.name} × ${i.quantity}`, description: `${i.name}, ${i.config.w} × ${i.config.h} mm, GST included` } } })),
       success_url: `${origin}/api/payments/stripe/return?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${origin}/account/orders/${order.order_no}?payment=cancelled`,
     });
     if (!session.url) throw new Error("Stripe returned no checkout URL");

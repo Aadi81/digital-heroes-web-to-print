@@ -1,5 +1,6 @@
 "use client";
 
+import { FileUp, PencilRuler } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { toQuery } from "@/lib/config-query";
@@ -41,8 +42,8 @@ export function ProductConfig({ product, initial, fallback }: { product: Product
         <div className="border-t border-line pt-5"><PriceBreakdown product={product} config={config} quantity={quantity} /></div>
         {ready ? (
           <div className="grid gap-2 sm:grid-cols-2">
-            <Link className="btn btn-primary" href={`/design/${product.slug}?${query}${chosen ? `&template=${chosen.id}` : ""}`}>Design it here</Link>
-            <Link className="btn btn-quiet" href={`/design/${product.slug}?${query}&mode=upload`}>Upload finished artwork</Link>
+            <Link className="btn btn-primary" href={`/design/${product.slug}?${query}${chosen ? `&template=${chosen.id}` : ""}`}><PencilRuler />Design it here</Link>
+            <Link className="btn btn-quiet" href={`/design/${product.slug}?${query}&mode=upload`}><FileUp />Upload artwork</Link>
           </div>
         ) : null}
       </div>

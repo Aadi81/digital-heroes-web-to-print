@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, Circle, Eye, FileUp, Grid2x2, Hash, ImagePlus, PaintBucket, PencilRuler, Redo2, Ruler, Save, ShoppingBag, Square, Table2, Type, Undo2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { LiveArt } from "@/components/live-art";
 import { Dialog, ErrorNote } from "@/components/ui";
 import { useFonts } from "@/components/use-fonts";
 import { api, ApiError, uploadArtwork } from "@/lib/api";
-import { configProblem, formatPence, quote } from "@/lib/pricing";
+import { configProblem, formatMoney, quote } from "@/lib/pricing";
 import { placeTemplate, printArea, pullInside, rescale } from "@/lib/print/geometry";
 import { docPlaceholders, hasErrors, preflight, readiness } from "@/lib/print/preflight";
 import { SAMPLE_ROW } from "@/lib/print/mockup";
@@ -134,6 +135,7 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
       add({ id: newId(), type: "image", path: up.preview, name: f.name.slice(0, 200), pxW: up.pxW, pxH: up.pxH, w, h, x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2 });
     }
   });
+  const tabIcon = { edit: mode === "upload" ? <FileUp /> : <PencilRuler />, background: <PaintBucket />, data: <Table2 />, size: <Ruler /> };
   const switchMode = (next: "design" | "upload") => { if (next === mode) return; setMode(next); setSelected(null); setTab("edit"); setDoc(next === "upload" ? EMPTY_UPLOAD : fromTemplate()); };
 
   const tabs: [Tab, string][] = mode === "upload" ? [["edit", "File"], ...(revise ? [] : ([["size", "Size"]] as [Tab, string][]))]
@@ -152,7 +154,7 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
           <p className="text-sm text-soft">{product.name}, {config.w} × {config.h} mm</p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Artwork source">
-          <button type="button" className="chip" aria-pressed={mode === "design"} onClick={() => switchMode("design")}>Design here</button><button type="button" className="chip" aria-pressed={mode === "upload"} onClick={() => switchMode("upload")}>Upload a file</button>
+          <button type="button" className="chip" aria-pressed={mode === "design"} onClick={() => switchMode("design")}><PencilRuler />Design here</button><button type="button" className="chip" aria-pressed={mode === "upload"} onClick={() => switchMode("upload")}><FileUp />Upload a file</button>
         </div>
       </div>
 
@@ -161,10 +163,10 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
           <div className="mat relative overflow-hidden sm:rounded-xl">
             <div className="flex items-center gap-1 p-2 text-white">
               {mode === "design" ? <>
-                <button type="button" className="min-h-10 rounded px-3 text-sm font-semibold hover:bg-white/10 disabled:opacity-40" disabled={!history.canUndo} onClick={history.undo}>Undo</button>
-                <button type="button" className="min-h-10 rounded px-3 text-sm font-semibold hover:bg-white/10 disabled:opacity-40" disabled={!history.canRedo} onClick={history.redo}>Redo</button></> : null}
+                <button type="button" className="inline-flex min-h-10 items-center gap-1.5 rounded px-3 text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-40 [&_svg]:size-4" disabled={!history.canUndo} onClick={history.undo}><Undo2 />Undo</button>
+                <button type="button" className="inline-flex min-h-10 items-center gap-1.5 rounded px-3 text-sm font-semibold transition-colors hover:bg-white/10 disabled:opacity-40 [&_svg]:size-4" disabled={!history.canRedo} onClick={history.redo}><Redo2 />Redo</button></> : null}
               <div className="ml-auto flex rounded-md bg-black/30 p-1" role="group" aria-label="View">
-                {[["Edit", false], ["Proof", true]].map(([label, value]) => <button key={String(label)} type="button" aria-pressed={preview === value} onClick={() => setPreview(value as boolean)} className="min-h-9 rounded px-3.5 text-sm font-bold aria-pressed:bg-white aria-pressed:text-ink">{label}</button>)}
+                {[["Edit", false], ["Proof", true]].map(([label, value]) => <button key={String(label)} type="button" aria-pressed={preview === value} onClick={() => setPreview(value as boolean)} className="inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm font-bold transition-colors aria-pressed:bg-white aria-pressed:text-ink [&_svg]:size-4">{value ? <Eye /> : <PencilRuler />}{label}</button>)}
               </div>
             </div>
             <div className="h-[38dvh] min-h-64 px-2 pb-2 sm:h-[48dvh] lg:h-[calc(100dvh-15rem)]">
@@ -176,9 +178,9 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
             </div>
             {activeRows.length > 1 ? (
               <div className="flex items-center justify-center gap-2 pb-3 text-sm text-white">
-                <button type="button" aria-label="Previous row" className="grid size-10 place-items-center rounded hover:bg-white/10" onClick={() => setRowIndex((i) => (i - 1 + activeRows.length) % activeRows.length)}>←</button>
+                <button type="button" aria-label="Previous row" className="grid size-10 place-items-center rounded hover:bg-white/10" onClick={() => setRowIndex((i) => (i - 1 + activeRows.length) % activeRows.length)}><ChevronLeft /></button>
                 <span className="tabular-nums" role="status">Row {Math.min(rowIndex, activeRows.length - 1) + 1} of {activeRows.length}</span>
-                <button type="button" aria-label="Next row" className="grid size-10 place-items-center rounded hover:bg-white/10" onClick={() => setRowIndex((i) => (i + 1) % activeRows.length)}>→</button>
+                <button type="button" aria-label="Next row" className="grid size-10 place-items-center rounded hover:bg-white/10" onClick={() => setRowIndex((i) => (i + 1) % activeRows.length)}><ChevronRight /></button>
               </div>
             ) : null}
           </div>
@@ -187,7 +189,7 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
 
         <section aria-label="Tools" className="panel space-y-5">
           <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]" role="tablist">
-            {tabs.map(([id, label]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="tool-panel" onClick={() => setTab(id)} className="min-h-11 shrink-0 border-b-4 border-transparent px-3 font-semibold text-soft hover:text-ink aria-selected:border-accent aria-selected:text-ink">{label}</button>)}
+            {tabs.map(([id, label]) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="tool-panel" onClick={() => setTab(id)} className="flex min-h-11 shrink-0 items-center gap-1.5 border-b-4 border-transparent px-2.5 font-semibold text-soft transition-colors hover:border-ink/20 hover:text-ink aria-selected:border-accent aria-selected:text-ink [&_svg]:size-4">{tabIcon[id]}{label}</button>)}
           </div>
           <input ref={file} type="file" className="sr-only" tabIndex={-1} aria-label="Artwork file" accept=".pdf,.svg,.ai,.png,.jpg,.jpeg" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }} />
           <div role="tabpanel" id="tool-panel" aria-labelledby={`tab-${tab}`}>
@@ -206,19 +208,19 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
               </> : (
                 <div className="space-y-6">
                   <div><p className="label">Add</p><div className="flex flex-wrap gap-2">
-                    <button type="button" className="chip" onClick={() => addText("Your text")}>Text</button><button type="button" className="chip" disabled={busy === "upload"} onClick={() => file.current?.click()}>{busy === "upload" ? "Uploading…" : "Logo"}</button>
-                    <button type="button" className="chip" onClick={() => addShape("rect")}>Box</button><button type="button" className="chip" onClick={() => addShape("ellipse")}>Circle</button>
-                    {params.variable_data ? <><button type="button" className="chip" onClick={() => addText("{{number}}")}>Number from CSV</button><button type="button" className="chip" onClick={() => addText("{{name}}")}>Name from CSV</button></> : null}
+                    <button type="button" className="chip" onClick={() => addText("Your text")}><Type />Text</button><button type="button" className="chip" disabled={busy === "upload"} onClick={() => file.current?.click()}><ImagePlus />{busy === "upload" ? "Uploading…" : "Logo"}</button>
+                    <button type="button" className="chip" onClick={() => addShape("rect")}><Square />Box</button><button type="button" className="chip" onClick={() => addShape("ellipse")}><Circle />Circle</button>
+                    {params.variable_data ? <><button type="button" className="chip" onClick={() => addText("{{number}}")}><Hash />Number from CSV</button><button type="button" className="chip" onClick={() => addText("{{name}}")}><UserRound />Name from CSV</button></> : null}
                   </div></div>
                   {doc.elements.length ? <div><p className="label">Items</p><ul className="divide-y divide-line rounded-md border border-line">{[...doc.elements].reverse().map((e) => <li key={e.id}><button type="button" className="flex min-h-11 w-full items-center gap-3 px-3 text-left hover:bg-paper" onClick={() => setSelected(e.id)}><span className="w-12 shrink-0 text-sm text-soft">{e.type === "text" ? "Text" : e.type === "image" ? "Logo" : "Shape"}</span><span className="truncate font-semibold">{e.type === "text" ? e.content.replace(/\n/g, " ") : e.type === "image" ? e.name : e.shape === "rect" ? "Box" : "Circle"}</span></button></li>)}</ul></div> : null}
-                  {product.templates.length ? <div><p className="label">Start from a template</p><div className="flex flex-wrap gap-2">{product.templates.map((t) => <button key={t.id} type="button" className="chip" onClick={() => { setDoc({ ...t.doc, elements: placeTemplate(t.doc.elements, area, newId) }); setSelected(null); }}>{t.name}</button>)}</div><p className="mt-1.5 text-sm text-soft">Replaces what&apos;s on the design. Undo brings it back.</p></div> : null}
+                  {product.templates.length ? <div><p className="label">Start from a template</p><div className="flex flex-wrap gap-2">{product.templates.map((t) => <button key={t.id} type="button" className="chip" onClick={() => { setDoc({ ...t.doc, elements: placeTemplate(t.doc.elements, area, newId) }); setSelected(null); }}><Grid2x2 />{t.name}</button>)}</div><p className="mt-1.5 text-sm text-soft">Replaces what&apos;s on the design. Undo brings it back.</p></div> : null}
                 </div>)
             ) : null}
             {tab === "background" ? <BackgroundPanel value={doc.background} params={params} onChange={(background, tag) => setDoc((d) => ({ ...d, background }), tag)} /> : null}
             {tab === "data" ? <div className="space-y-5"><DataPanel fields={fields} rows={rows} lockedCount={revise && init.rows.length ? init.rows.length : undefined} onRows={(r) => { setRows(r); setRowIndex(0); setSaved(undefined); }} />
               {activeRows.length && !revise ? <div><label className="label" htmlFor="copies">Copies of each</label><NumberInput id="copies" value={copies} onChange={(n) => setCopies(Math.max(1, Math.min(1000, Math.round(n))))} /></div> : null}</div> : null}
             {tab === "size" ? <div className="space-y-6"><ConfigFields product={product} config={config} onChange={changeConfig} compact />
-              {activeRows.length ? <p><strong>{count.toLocaleString("en-GB")} pieces</strong> from {activeRows.length} CSV rows.</p> : <QuantityField product={product} quantity={quantity} onChange={setQuantity} />}
+              {activeRows.length ? <p><strong>{count.toLocaleString("en-IN")} pieces</strong> from {activeRows.length} CSV rows.</p> : <QuantityField product={product} quantity={quantity} onChange={setQuantity} />}
               <PriceBreakdown product={product} config={config} quantity={count} /></div> : null}
           </div>
 
@@ -233,9 +235,9 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
 
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-sheet px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:static lg:z-auto lg:flex-wrap lg:border-0 lg:p-0">
             {revise ? <button type="button" className="btn btn-primary w-full" disabled={!!busy || blocked} onClick={() => guard("revise", async () => { await api(`/api/order-items/${revise.itemId}/revision`, { body: { doc, rows: activeRows } }); router.push(revise.returnTo); router.refresh(); })}>{busy === "revise" ? "Making the proof…" : "Send as a new proof"}</button> : <>
-              <p className="mr-auto leading-tight">{price ? <><span className="font-display text-xl font-extrabold tabular-nums">{formatPence(price.grossPence)}</span><span className="block text-sm text-soft">{count.toLocaleString("en-GB")} pieces, inc VAT</span></> : <span className="block max-w-44 text-sm font-semibold text-warn">{orderProblem}</span>}</p>
-              <button type="button" className="btn btn-quiet px-4" disabled={!!busy || !!sizeProblem || (mode === "upload" && !doc.upload)} onClick={() => guard("save", async () => { await save(); setSaved("Saved to your designs."); })}>{busy === "save" ? "Saving…" : "Save"}</button>
-              <button type="button" className="btn btn-primary px-4 sm:px-5" disabled={!!busy || blocked || !!orderProblem} onClick={() => guard("basket", async () => { const id = await save(); await api("/api/cart", { body: { designId: id, quantity: count } }); router.push("/basket"); router.refresh(); })}>{busy === "basket" ? "Adding…" : "Add to basket"}</button></>}
+              <p className="mr-auto leading-tight">{price ? <><span key={price.grossPence} className="tick font-display text-xl font-extrabold tabular-nums">{formatMoney(price.grossPence)}</span><span className="block text-sm text-soft">{count.toLocaleString("en-IN")} pieces, inc GST</span></> : <span className="block max-w-44 text-sm font-semibold text-warn">{orderProblem}</span>}</p>
+              <button type="button" className="btn btn-quiet px-4" disabled={!!busy || !!sizeProblem || (mode === "upload" && !doc.upload)} onClick={() => guard("save", async () => { await save(); setSaved("Saved to your designs."); })}><Save />{busy === "save" ? "Saving…" : "Save"}</button>
+              <button type="button" className="btn btn-primary px-4 sm:px-5" disabled={!!busy || blocked || !!orderProblem} onClick={() => guard("basket", async () => { const id = await save(); await api("/api/cart", { body: { designId: id, quantity: count } }); router.push("/basket"); router.refresh(); })}><ShoppingBag />{busy === "basket" ? "Adding…" : "Add to basket"}</button></>}
           </div>
         </section>
       </div>

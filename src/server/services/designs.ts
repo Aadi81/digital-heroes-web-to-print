@@ -1,8 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { z } from "zod";
-import type { Check, Config, DesignDoc, DesignKind, Product, VarRow } from "@/lib/types";
-import { configProblem } from "@/lib/pricing";
+import type { Check, Config, DesignDoc, DesignKind, VarRow } from "@/lib/types";
+import { configProblem, type Configurable } from "@/lib/pricing";
 import { docPlaceholders, hasErrors, preflight, readiness } from "@/lib/print/preflight";
 import type { Session } from "../auth";
 import { HttpError } from "../http";
@@ -19,7 +19,7 @@ export interface DesignRow {
 }
 
 /** Runs every production check on the server. The browser's own checks are only a convenience. */
-export async function checkArtwork(product: Pick<Product, "params" | "price">, config: Config, doc: DesignDoc, rows: VarRow[], accountId: string) {
+export async function checkArtwork(product: Configurable, config: Config, doc: DesignDoc, rows: VarRow[], accountId: string) {
   const problem = configProblem(product, config);
   if (problem) throw new HttpError(400, problem);
   if (assetPaths(doc).some((p) => !p.startsWith(`${accountId}/`) || p.includes("..")))

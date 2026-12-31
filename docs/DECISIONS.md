@@ -8,7 +8,12 @@
 | "Score / configuration of saved designs" | A readiness score out of 100 from the print checks, shown beside size and material | Tells the customer if a design can be ordered |
 | The brief promises eight core objectives and lists seven | Built the seven listed, and treated proof and version control (section 08) as the eighth | It is the only major section missing from that list |
 | "MTB boards" | Mountain-bike number boards | Fits beside race numbers |
-| Currency and VAT | Pounds and 20% | VAT and Xero point to the UK. Both are constants in `pricing.ts` |
+| Currency and tax | Indian rupees, with GST of 5, 12 or 18% set per product. Totals include it | The PRD asks for tax-inclusive totals ("VAT-inclusive") but names no currency or country. The first customers are in India, where GST is the equivalent tax |
+| Which GST rate each product has | Sample values. Staff change them in Production > Products | The right rate depends on the material and use, so an accountant should confirm it. India withdrew the 12% rate for most goods on 22 September 2025. It stays selectable because it was asked for |
+| CGST, SGST or IGST | Same state as the print house (Karnataka, a sample value in `src/lib/gst.ts`): CGST and SGST. Any other state: IGST | That is how a GST invoice shows the tax |
+| Price level | First release prices in pence, times 40, in paise | A price level for the sample catalogue, not an exchange rate |
+| Very large orders | Totals above ₹1 crore are refused with a message | They need a person, and it keeps amounts inside the database's integer range |
+| Motion | CSS, plus one small script for scroll reveals. All of it stops for people who prefer reduced motion | "Motion-enhanced, fast": no animation library to download |
 | Delivery | Included in the price | "No surprises" at checkout |
 | Discount on set-up | Discounts apply to pieces, not to the one-off set-up | Set-up costs the same at any quantity |
 | CSV quantity | Rows × copies. 500 rows per file | Each row is a real piece, and 500 fits comfortably in one server run |

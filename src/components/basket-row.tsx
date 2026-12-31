@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -16,7 +17,7 @@ export function BasketControls({ id, quantity, step, name }: { id: string; quant
         <label className="sr-only" htmlFor={`q${id}`}>Quantity of {name}</label>
         <div className="w-28"><NumberInput id={`q${id}`} value={value} step={step} onChange={(n) => setValue(Math.round(n))} /></div>
         {value !== quantity ? <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => run("PATCH", { id, quantity: value })}>Update</button> : null}
-        <button type="button" className="min-h-11 px-2 font-semibold text-soft underline underline-offset-4 hover:text-bad" disabled={busy} onClick={() => run("DELETE", { id })}>Remove</button>
+        <button type="button" className="group inline-flex min-h-11 items-center gap-1.5 px-2 font-semibold text-soft transition-colors hover:text-bad" disabled={busy} onClick={() => run("DELETE", { id })}><Trash2 className="size-4 transition-transform group-hover:-rotate-12" />Remove</button>
       </div>
       <ErrorNote>{error}</ErrorNote>
     </div>

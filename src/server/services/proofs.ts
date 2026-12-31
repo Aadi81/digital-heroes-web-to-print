@@ -11,7 +11,7 @@ export type ProductSnapshot = Pick<Product, "name" | "slug" | "file_code" | "par
 export interface OrderItem {
   id: string; order_id: string; line_no: number; product_id: string; division_slug: string; design_id: string | null; product: ProductSnapshot; name: string;
   kind: DesignKind; config: Config; doc: DesignDoc; rows: VarRow[]; quantity: number; unit_net_pence: number; discount_pct: number; setup_pence: number;
-  net_pence: number; vat_pence: number; gross_pence: number; account_code: string; files_unlocked_at: string | null; files_expected: number;
+  net_pence: number; vat_pence: number; gross_pence: number; gst_rate: number; account_code: string; files_unlocked_at: string | null; files_expected: number;
 }
 export interface Proof {
   id: string; order_id: string; order_item_id: string; version: number; status: ProofStatus; kind: DesignKind; config: Config; doc: DesignDoc; rows: VarRow[];

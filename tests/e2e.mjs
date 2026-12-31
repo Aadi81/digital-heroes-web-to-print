@@ -64,7 +64,7 @@ try {
   await page.waitForURL(/basket/);
   await page.getByRole("link", { name: "Go to checkout" }).click();
   await page.waitForURL(/checkout/);
-  await page.getByLabel("Address", { exact: true }).fill("1 Test Street"); await page.getByLabel("Town or city").fill("Leeds"); await page.getByLabel("Postcode").fill("LS1 1AA");
+  await page.getByLabel("Address", { exact: true }).fill("1 MG Road"); await page.getByLabel("Town or city").fill("Pune"); await page.getByLabel("State").selectOption("Maharashtra"); await page.getByLabel("PIN code").fill("411001");
   await page.getByRole("button", { name: /^Pay/ }).click();
   await page.waitForURL(/pay\/test/);
   await page.getByRole("button", { name: "Pay with a test payment" }).click();
@@ -72,6 +72,7 @@ try {
   const orderNo = page.url().match(/SF-\d+/)[0];
   await page.getByRole("button", { name: "Approve v1" }).waitFor();
   check("paid order gets proof v1", true);
+  check("the order shows rupees and IGST for another state", (await page.getByText("IGST at 12%").isVisible()) && (await page.locator("main").innerText()).includes("₹"));
 
   // Staff see the job, locked
   const staff = await context(1280), desk = watch(await staff.newPage());

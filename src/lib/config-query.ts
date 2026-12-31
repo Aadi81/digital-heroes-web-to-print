@@ -1,5 +1,5 @@
-import type { Config, Product, Shape } from "./types";
-import { configProblem, defaultConfig, defaultQuantity } from "./pricing";
+import type { Config, Shape } from "./types";
+import { configProblem, defaultConfig, defaultQuantity, type Priceable } from "./pricing";
 
 /** Carries a configuration between the calculator, product page and designer in the URL. */
 export function toQuery(config: Config, quantity: number): string {
@@ -9,7 +9,7 @@ export function toQuery(config: Config, quantity: number): string {
 }
 
 export type Query = Record<string, string | string[] | undefined>;
-export function fromQuery(product: Pick<Product, "params" | "price">, query: Query): { config: Config; quantity: number } {
+export function fromQuery(product: Priceable, query: Query): { config: Config; quantity: number } {
   const base = defaultConfig(product);
   const config: Config = {
     w: Number(query.w) || base.w, h: Number(query.h) || base.h, shape: (query.shape as Shape) || base.shape, material: String(query.material || base.material),

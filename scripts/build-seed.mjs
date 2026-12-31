@@ -1,6 +1,7 @@
 /**
  * Builds supabase/migrations/20261230000002_seed_catalogue.sql and supabase/setup.sql.
  * Edit the catalogue here, then run: node scripts/build-seed.mjs
+ * Prices below are at the first release's level. Migration 20261231000001 converts them to paise (x 40) and sets GST.
  * Template and gallery positions are fractions (0-1) of the print area, so they fit any size.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -201,6 +202,9 @@ gallery.forEach(([slug, title, caption, w, h, shape, material, doc], i) =>
 writeFileSync(new URL("../supabase/migrations/20261230000002_seed_catalogue.sql", import.meta.url), out.join("\n") + "\n");
 // One file to paste into the Supabase SQL editor on a new project.
 const read = (name) => readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), "utf8");
-writeFileSync(new URL("../supabase/setup.sql", import.meta.url), `-- GENERATED: both migrations in one file, for the Supabase SQL editor. Run once on a new project.\nbegin;\n\n${read("20261230000001_schema.sql")}\n${read("20261230000002_seed_catalogue.sql")}\ncommit;\n`);
+const upgrade = read("20261231000001_inr_gst.sql");
+writeFileSync(new URL("../supabase/setup.sql", import.meta.url), `-- GENERATED: every migration in one file, for the Supabase SQL editor. Run once on a NEW, EMPTY project.\nbegin;\n\n${read("20261230000001_schema.sql")}\n${read("20261230000002_seed_catalogue.sql")}\n${upgrade}\ncommit;\n`);
+// For a database that already ran the first release of setup.sql.
+writeFileSync(new URL("../supabase/upgrade-inr-gst.sql", import.meta.url), `-- GENERATED: moves an existing Sixfold database to rupees and GST. Run once in the Supabase SQL editor.\nbegin;\n\n${upgrade}\ncommit;\n`);
 console.log(`Seed written: ${products.length} products, ${gallery.length} gallery items`);
 }

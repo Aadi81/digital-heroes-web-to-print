@@ -1,5 +1,6 @@
 "use client";
 
+import { Download, FileSpreadsheet, WandSparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { ErrorNote } from "@/components/ui";
 import { MAX_ROWS, parseCsv } from "@/lib/print/csv";
@@ -27,9 +28,9 @@ export function DataPanel({ fields, rows, onRows, lockedCount }: { fields: strin
         : <p>Each row prints one piece. Columns needed: <strong>{fields.join(", ")}</strong>.</p>}
       <input ref={input} type="file" accept=".csv,text/csv,text/plain" className="sr-only" tabIndex={-1} aria-label="CSV file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) accept(await f.text()); }} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}>{rows.length ? "Replace CSV" : "Upload CSV"}</button>
-        {!lockedCount ? <button type="button" className="btn btn-quiet" onClick={() => accept(example())}>Try 10 sample rows</button> : null}
-        <a className="btn btn-quiet" download="sixfold-example.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(example())}`}>Example file</a>
+        <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}><FileSpreadsheet />{rows.length ? "Replace CSV" : "Upload CSV"}</button>
+        {!lockedCount ? <button type="button" className="btn btn-quiet" onClick={() => accept(example())}><WandSparkles />Try 10 sample rows</button> : null}
+        <a className="btn btn-quiet" download="sixfold-example.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(example())}`}><Download />Example file</a>
       </div>
       <ErrorNote>{error}</ErrorNote>
       {rows.length ? (

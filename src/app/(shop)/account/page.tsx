@@ -1,8 +1,10 @@
+import { BadgeCheck, Plus, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProofBadge } from "@/components/badges";
 import { DesignGrid } from "@/components/design-grid";
 import { OrderList, type JobRow } from "@/components/order-list";
+import { PageTitle } from "@/components/page-title";
 import { requirePage } from "@/server/auth";
 import type { DesignRow } from "@/server/services/designs";
 import { must } from "@/server/supabase";
@@ -23,9 +25,9 @@ export default async function Account() {
   const complete = !!account.data?.address?.line1;
   return (
     <div className="space-y-12">
-      <header className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-5xl">Hello, {session.name.split(" ")[0]}</h1><p className="mt-2 text-soft">{session.email}, {account.data?.kind === "business" ? "business" : "personal"} account. {complete ? "Profile complete." : <Link className="link" href="/account/settings">Add your address to speed up checkout</Link>}</p></div><Link href="/products" className="btn btn-primary">Start something new</Link></header>
+      <PageTitle icon={<UserRound />} title={`Hello, ${session.name.split(" ")[0]}`} actions={<Link href="/products" className="btn btn-primary"><Plus />Start something new</Link>}>{session.email}, {account.data?.kind === "business" ? "business" : "personal"} account. {complete ? "Profile complete." : <Link className="link" href="/account/settings">Add your address to speed up checkout</Link>}</PageTitle>
       {active.length ? <section aria-labelledby="proofs"><h2 id="proofs" className="mb-4 text-3xl">Active proofs</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">{active.map((p) => <li key={p.id} className="panel flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate font-bold">{p.item.name}</p><p className="text-sm text-soft">{p.order.order_no}, version {p.version}</p></div><ProofBadge status={p.status} /><Link className={`btn w-full ${p.status === "pending" ? "btn-primary" : "btn-quiet"}`} href={`/account/orders/${p.order.order_no}`}>{p.status === "pending" ? "Check and approve" : "Open order"}</Link></li>)}</ul></section> : null}
+        <ul className="grid gap-3 sm:grid-cols-2">{active.map((p) => <li key={p.id} className="panel flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate font-bold">{p.item.name}</p><p className="text-sm text-soft">{p.order.order_no}, version {p.version}</p></div><ProofBadge status={p.status} /><Link className={`btn w-full ${p.status === "pending" ? "btn-primary" : "btn-quiet"}`} href={`/account/orders/${p.order.order_no}`}>{p.status === "pending" ? <><BadgeCheck />Check and approve</> : "Open order"}</Link></li>)}</ul></section> : null}
       <section aria-labelledby="orders"><div className="mb-4 flex items-end justify-between"><h2 id="orders" className="text-3xl">Recent orders</h2>{list.length ? <Link className="link py-2" href="/account/orders">All orders</Link> : null}</div>
         {list.length ? <OrderList orders={list} /> : <p className="panel text-soft">Your orders will appear here, with their proofs and invoices.</p>}</section>
       <section aria-labelledby="designs"><div className="mb-4 flex items-end justify-between"><h2 id="designs" className="text-3xl">Saved designs</h2>{saved.length ? <Link className="link py-2" href="/account/designs">All designs</Link> : null}</div>

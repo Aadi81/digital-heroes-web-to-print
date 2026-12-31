@@ -131,7 +131,7 @@ export async function renderPdf(input: PrintSpec, title: string, row?: VarRow): 
   for (const y of [0, config.h]) for (const [x1, x2] of [[-b - 2, -b - 7], [config.w + b + 2, config.w + b + 7]]) marks += `M${x1} ${y}L${x2} ${y}`;
   page.pushOperators(PDFOperator.of(Op.PushGraphicsState), PDFOperator.of(Op.StrokingColorRgb, rgb("#000000")),
     PDFOperator.of(Op.SetLineWidth, [fixed(0.25)]), ...pathOperators(marks, X, Y), PDFOperator.of(Op.StrokePath), PDFOperator.of(Op.PopGraphicsState));
-  pdf.catalog.set(PDFName.of("Lang"), PDFString.of("en-GB"));
+  pdf.catalog.set(PDFName.of("Lang"), PDFString.of("en-IN"));
   return pdf.save();
 }
 

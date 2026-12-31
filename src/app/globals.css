@@ -16,6 +16,8 @@
   --color-bad: #b3261e;
   --font-sans: var(--font-text), system-ui, sans-serif;
   --font-display: var(--font-head), system-ui, sans-serif;
+  --shadow-rest: 0 1px 2px rgb(20 25 31 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(20 25 31 / 0.05), 0 18px 32px -14px rgb(20 25 31 / 0.28);
   --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -32,17 +34,21 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-center font-bold transition duration-150; transition-timing-function: var(--ease-press); }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-center font-bold transition duration-200; transition-timing-function: var(--ease-press); }
   .btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
   .btn:disabled { @apply cursor-not-allowed opacity-50; }
-  .btn-primary { @apply bg-accent text-white hover:bg-accent-deep; }
-  .btn-quiet { @apply border border-ink/25 bg-sheet text-ink hover:border-ink; }
+  .btn svg, .chip svg { @apply size-[1.15em] shrink-0; transition: transform 0.25s var(--ease-press); }
+  .btn-primary { @apply bg-accent text-white; background-image: linear-gradient(var(--color-accent-deep), var(--color-accent-deep)); background-repeat: no-repeat; background-size: 0% 100%; transition-property: background-size, transform, box-shadow; }
+  .btn-quiet { @apply border border-ink/25 bg-sheet text-ink; }
   .field { @apply block min-h-11 w-full rounded-md border border-ink/30 bg-sheet px-3 py-2 text-ink placeholder:text-soft/70 focus:border-ink; }
   .label { @apply mb-1.5 block text-sm font-semibold; }
-  .panel { @apply rounded-xl bg-sheet p-5 sm:p-6; }
-  .chip { @apply inline-flex min-h-11 items-center rounded-md border border-ink/25 bg-sheet px-3.5 text-sm font-semibold transition hover:border-ink sm:min-h-10; }
+  .nav-link { position: relative; display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.45rem; padding: 0 0.7rem; font-weight: 600; border-radius: 6px; white-space: nowrap; }
+  .panel { @apply rounded-xl bg-sheet p-5 sm:p-6; box-shadow: var(--shadow-rest); }
+  .card { @apply rounded-xl bg-sheet; box-shadow: var(--shadow-rest); transition: transform 0.3s var(--ease-press), box-shadow 0.3s var(--ease-press); }
+  .chip { @apply inline-flex min-h-11 items-center rounded-md border border-ink/25 bg-sheet px-3.5 text-sm font-semibold transition sm:min-h-10; }
+  .chip svg { @apply mr-1.5; }
   .chip[aria-pressed="true"], .chip[aria-current="page"], .chip[aria-current="true"] { @apply border-ink bg-ink text-white; }
-  .link { @apply font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-deep; }
+  .link { @apply font-semibold underline decoration-accent decoration-2 underline-offset-4 transition-[text-underline-offset,color] duration-200 hover:text-accent-deep hover:underline-offset-[7px]; }
   /* The drawing never influences its container, so tiles keep equal heights. */
   .art { position: relative; }
   .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -55,10 +61,81 @@
   background-size: 28px 28px;
 }
 
+/* ---------- Motion ----------------------------------------------------------
+   Everything moves like paper on a press: it settles, slides or registers. */
 @keyframes settle { from { opacity: 0; transform: translateY(14px) rotate(-1.2deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes page-in { from { opacity: 0.35; transform: translateY(8px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes tick { from { opacity: 0.2; transform: translateY(0.28em); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
 .settle { animation: settle 0.6s var(--ease-press) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.page-in { animation: page-in 0.35s var(--ease-press) backwards; }
+.drop { animation: drop 0.22s var(--ease-press) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+.tick { display: inline-block; animation: tick 0.28s var(--ease-press) backwards; }
+.grow-x { transform-origin: left; animation: grow-x 0.7s var(--ease-press) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+.grow-y { transform-origin: bottom; animation: grow-y 0.6s var(--ease-press) backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+[data-reveal="wait"] { opacity: 0; }
+[data-reveal="in"] { animation: rise 0.65s var(--ease-press) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+
+/* Product tiles lift, and crop marks slide into register at the corners. */
+.tile { position: relative; transition: transform 0.3s var(--ease-press), box-shadow 0.3s var(--ease-press); box-shadow: var(--shadow-rest); }
+.tile::after {
+  --m: linear-gradient(var(--color-accent), var(--color-accent));
+  content: ""; position: absolute; inset: 1px; pointer-events: none; opacity: 0; transition: opacity 0.2s, inset 0.35s var(--ease-press);
+  background: var(--m) 0 0 / 15px 2px, var(--m) 0 0 / 2px 15px, var(--m) 100% 0 / 15px 2px, var(--m) 100% 0 / 2px 15px,
+    var(--m) 0 100% / 15px 2px, var(--m) 0 100% / 2px 15px, var(--m) 100% 100% / 15px 2px, var(--m) 100% 100% / 2px 15px;
+  background-repeat: no-repeat;
+}
 .tile-art { transition: transform 0.35s var(--ease-press); }
-.tile:hover .tile-art { transform: translateY(-5px) rotate(-0.8deg); }
+.go { transition: transform 0.25s var(--ease-press); }
+
+/* Hover effects only where there is a real pointer, so nothing sticks after a tap on a phone. */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) { background-size: 100% 100%; box-shadow: 0 10px 20px -10px rgb(214 0 108 / 0.7); }
+  .btn-quiet:hover:not(:disabled) { border-color: var(--color-ink); box-shadow: var(--shadow-lift); }
+  .btn:hover:not(:disabled):not(:active) { transform: translateY(-1px); }
+  .btn:hover:not(:disabled) .go, .link:hover .go, .tile:hover .go, .card-link:hover .go { transform: translateX(4px); }
+  .chip:hover { border-color: var(--color-ink); }
+  .chip:hover svg { transform: scale(1.15) rotate(-6deg); }
+  .tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+  .tile:hover::after { opacity: 1; inset: 7px; }
+  .tile:hover .tile-art { transform: translateY(-3px) rotate(-0.8deg) scale(1.02); }
+  .tile:hover .tile-icon, .card-link:hover .tile-icon, .menu-link:hover .tile-icon { background: var(--color-accent); color: #fff; }
+  .card-link:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .press-item:hover .tile-art { transform: translateY(-6px) rotate(-1deg) scale(1.03); }
+  .fan:hover > :first-child { transform: rotate(-15deg) translate(-26%, 3%); }
+  .fan:hover > :last-child { transform: rotate(15deg) translate(26%, 3%); }
+}
+.tile:focus-visible::after { opacity: 1; inset: 7px; }
+.tile-icon { transition: background-color 0.25s, color 0.25s; }
+
+/* Header: links underline from the left, and a shadow appears once the page moves. */
+.site-header { transition: box-shadow 0.25s; }
+[data-scrolled] .site-header { box-shadow: 0 10px 24px -18px rgb(20 25 31 / 0.55); }
+.nav-link svg { width: 1.1rem; height: 1.1rem; color: var(--color-soft); transition: color 0.2s, transform 0.25s var(--ease-press); }
+.nav-link::after { content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0.35rem; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.28s var(--ease-press); }
+.nav-link:is([aria-current="page"], [aria-expanded="true"])::after { transform: scaleX(1); }
+.nav-link:is(:hover, [aria-current="page"], [aria-expanded="true"]) svg { color: var(--color-accent); }
+@media (hover: hover) { .nav-link:hover::after { transform: scaleX(1); } .nav-link:hover svg:not(.chev) { transform: translateY(-2px); } }
+.chev { transition: transform 0.25s var(--ease-press); }
+[aria-expanded="true"] > .chev, details[open] > summary > .chev { transform: rotate(180deg); }
+
+/* Three bibs from one CSV, fanned like a hand of cards. */
+.fan { position: relative; }
+.fan > * { position: absolute; inset: 0; transition: transform 0.5s var(--ease-press); }
+.fan > :first-child { transform: rotate(-9deg) translate(-17%, 2%); }
+.fan > :last-child { transform: rotate(9deg) translate(17%, 2%); }
+.fan > :nth-child(2) { z-index: 1; }
+
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary ~ * { animation: drop 0.25s var(--ease-press) backwards; }
+dialog[open] { animation: rise 0.3s var(--ease-press); }
+
+@media print { [data-reveal] { opacity: 1 !important; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

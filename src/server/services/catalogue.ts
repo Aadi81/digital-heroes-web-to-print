@@ -5,14 +5,14 @@ import { HttpError } from "../http";
 import { adminClient, must, publicClient } from "../supabase";
 
 const TAG = "catalogue";
-const SELECT = "id, slug, division_slug, name, file_code, blurb, params, active, sort, account_code, price:price_rules(*), tiers:volume_tiers(min_qty, discount_pct), templates(id, name, doc, active, sort)";
+const SELECT = "id, slug, division_slug, name, file_code, blurb, params, active, sort, account_code, gst_rate, price:price_rules(*), tiers:volume_tiers(min_qty, discount_pct), templates(id, name, doc, active, sort)";
 
 /** PostgREST returns numerics as strings or numbers depending on type; prices must be numbers. */
 function shape(row: Record<string, unknown>): Product {
   const p = row as unknown as Product;
   const price = (Array.isArray(p.price) ? p.price[0] : p.price) ?? { setup_pence: 0, base_pence: 0, per_cm2_pence: 0, min_qty: 1, max_qty: 1 };
   return {
-    ...p,
+    ...p, gst_rate: Number(p.gst_rate),
     price: { setup_pence: price.setup_pence, base_pence: Number(price.base_pence), per_cm2_pence: Number(price.per_cm2_pence), min_qty: price.min_qty, max_qty: price.max_qty },
     tiers: p.tiers.map((t) => ({ min_qty: t.min_qty, discount_pct: Number(t.discount_pct) })).sort((a, b) => a.min_qty - b.min_qty),
     templates: [...p.templates].sort((a, b) => a.sort - b.sort),
@@ -30,7 +30,7 @@ export const getCatalogue = unstable_cache(async (): Promise<Catalogue> => {
     db.from("gallery_items").select("id, product_id, title, caption, config, doc").order("sort"),
   ]);
   return { divisions: must(divisions) as Division[], products: must(products).map(shape), gallery: must(gallery) as GalleryItem[] };
-}, ["catalogue"], { tags: [TAG], revalidate: 300 });
+}, ["catalogue-inr"], { tags: [TAG], revalidate: 300 });
 
 export const refreshCatalogue = () => revalidateTag(TAG, { expire: 0 });
 

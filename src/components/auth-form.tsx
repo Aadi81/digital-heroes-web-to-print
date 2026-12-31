@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, LogIn, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -22,7 +23,7 @@ export function AuthForm({ kind, next }: { kind: "login" | "signup"; next: strin
       <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required />
       <Field label="Password" name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : 1} hint={signup ? "At least 8 characters" : undefined} />
       <ErrorNote>{state.error}</ErrorNote>
-      <button className="btn btn-primary w-full" disabled={state.busy}>{state.busy ? "One moment…" : signup ? "Create account" : "Log in"}</button>
+      <button className="btn btn-primary w-full" disabled={state.busy}>{state.busy ? <><LoaderCircle className="animate-spin" />One moment…</> : signup ? <><UserRoundPlus />Create account</> : <><LogIn />Log in</>}</button>
       <p className="text-center text-sm">{signup ? "Already have an account? " : "New here? "}<Link className="link inline-block py-2" href={`/${signup ? "login" : "signup"}${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{signup ? "Log in" : "Create an account"}</Link></p>
     </form>
   );

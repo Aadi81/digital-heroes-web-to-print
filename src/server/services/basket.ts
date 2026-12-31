@@ -1,5 +1,6 @@
 import "server-only";
 import { configProblem, quote, type Quote } from "@/lib/pricing";
+import { taxLines } from "@/lib/gst";
 import { hasErrors } from "@/lib/print/preflight";
 import type { Product } from "@/lib/types";
 import type { Session } from "../auth";
@@ -23,5 +24,5 @@ export async function getBasket(session: Session) {
     }))()];
   }));
   const sum = (k: "netPence" | "vatPence" | "grossPence") => lines.reduce((n, l) => n + l.quote[k], 0);
-  return { lines, net: sum("netPence"), vat: sum("vatPence"), gross: sum("grossPence"), blocked: lines.some((l) => l.problem) };
+  return { lines, net: sum("netPence"), vat: sum("vatPence"), taxes: taxLines(lines.map((l) => ({ rate: l.quote.gstRate, tax: l.quote.vatPence }))), gross: sum("grossPence"), blocked: lines.some((l) => l.problem) };
 }

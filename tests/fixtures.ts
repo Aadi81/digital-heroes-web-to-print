@@ -1,6 +1,7 @@
 import type { Config, DesignDoc, Product, TextElement } from "@/lib/types";
 
-export const product: Pick<Product, "params" | "price" | "tiers"> = {
+export const product: Pick<Product, "params" | "price" | "tiers" | "gst_rate"> = {
+  gst_rate: 18,
   params: {
     size: { min_w: 120, max_w: 260, min_h: 100, max_h: 240, step: 1, presets: [{ name: "Standard", w: 210, h: 200 }] },
     shapes: ["rect", "rounded", "circle"],

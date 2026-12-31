@@ -4,13 +4,15 @@ Built for the Digital Heroes trainee selection assignment (PRD Level 2, v1.0). C
 
 "Sixfold Print Works" is an invented name, because the PRD doesn't name the print house.
 
-**Stack:** Next.js 16 (App Router), React 19, Tailwind 4, Supabase (Postgres, Auth, Storage), Stripe Checkout, Vercel.
+**Stack:** Next.js 16 (App Router), React 19, Tailwind 4, Lucide icons, Supabase (Postgres, Auth, Storage), Stripe Checkout, Vercel.
 
 ## Go live
 
 You need a **new** Supabase project and a **new** Vercel account.
 
 1. **Database.** In Supabase, open SQL Editor, paste all of [`supabase/setup.sql`](supabase/setup.sql) and choose Run. It creates the tables, security rules, storage buckets and catalogue. Run it once, on an empty project.
+
+   Already running the first release? Run [`supabase/upgrade-inr-gst.sql`](supabase/upgrade-inr-gst.sql) once instead, then deploy the new code. It converts prices and past orders to rupees and GST.
 2. **Deploy.** In Vercel, import this repository. Before you deploy, add these environment variables:
 
    | Name | Value |
@@ -53,6 +55,7 @@ npm run dev
 ```
 src/lib/            Shared rules, no I/O. Runs in the browser and on the server
   pricing.ts        The pricing engine
+  gst.ts            GST rates, states, and the CGST, SGST and IGST split
   print/            geometry (print area), fit (shrink-to-fit), svg, preflight, csv, naming, mockup
 src/server/         Server only
   auth.ts           Sessions and role checks

@@ -11,7 +11,7 @@ export const GET = route(async (request) => {
   const query = new URL(request.url).searchParams;
   const list: { order: Order; items: OrderItem[] }[] = [];
   for (let from = 0; ; from += 500) {
-    let q = session.db.from("orders").select("*, items:order_items(id, line_no, name, product, config, quantity, discount_pct, net_pence, vat_pence, account_code)").eq("payment_status", "paid").order("paid_at").order("id").range(from, from + 499);
+    let q = session.db.from("orders").select("*, items:order_items(id, line_no, name, product, config, quantity, discount_pct, net_pence, vat_pence, gst_rate, account_code)").eq("payment_status", "paid").order("paid_at").order("id").range(from, from + 499);
     if (query.get("from")) q = q.gte("paid_at", query.get("from")!);
     const page = must(await q) as unknown as (Order & { items: OrderItem[] })[];
     list.push(...page.map(({ items, ...order }) => ({ order: order as Order, items: items.sort((a, b) => a.line_no - b.line_no) })));

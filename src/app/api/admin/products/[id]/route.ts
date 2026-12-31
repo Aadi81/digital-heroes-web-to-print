@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GST_RATES } from "@/lib/gst";
 import { requireAdmin } from "@/server/auth";
 import { body, HttpError, route } from "@/server/http";
 import { docSchema } from "@/server/schemas";
@@ -6,7 +7,7 @@ import { getProduct, refreshCatalogue } from "@/server/services/catalogue";
 import { adminClient, must } from "@/server/supabase";
 
 const productSchema = z.object({
-  name: z.string().trim().min(2).max(80), blurb: z.string().trim().max(200), active: z.boolean(),
+  name: z.string().trim().min(2).max(80), blurb: z.string().trim().max(200), active: z.boolean(), gst_rate: z.literal([...GST_RATES], "Choose a GST rate of 5, 12 or 18%"),
   size: z.object({ min_w: z.number().positive(), max_w: z.number().positive().max(1000), min_h: z.number().positive(), max_h: z.number().positive().max(1000) }),
   bleed_mm: z.number().min(0).max(20), safe_mm: z.number().min(0).max(40), dpi: z.number().int().min(72).max(2400),
   min_font_pt: z.number().min(3).max(100), max_font_pt: z.number().min(10).max(2000),
@@ -23,11 +24,11 @@ export const PATCH = route(async (request, ctx: Context) => {
   await requireAdmin();
   const input = await body(request, productSchema);
   const product = await getProduct((await ctx.params).id, { includeInactive: true });
-  const { name, blurb, active, size, price, tiers, materials, ...limits } = input;
+  const { name, blurb, active, gst_rate, size, price, tiers, materials, ...limits } = input;
   const db = adminClient();
   const params = { ...product.params, ...limits, size: { ...product.params.size, ...size },
     materials: product.params.materials.map((m) => ({ ...m, factor: materials.find((x) => x.id === m.id)?.factor ?? m.factor })) };
-  must(await db.from("products").update({ name, blurb, active, params, updated_at: new Date().toISOString() }).eq("id", product.id).select("id"));
+  must(await db.from("products").update({ name, blurb, active, gst_rate, params, updated_at: new Date().toISOString() }).eq("id", product.id).select("id"));
   must(await db.from("price_rules").update(price).eq("product_id", product.id).select("product_id"));
   if (tiers.length) must(await db.from("volume_tiers").upsert(tiers.map((t) => ({ ...t, product_id: product.id }))).select("min_qty"));
   let stale = db.from("volume_tiers").delete().eq("product_id", product.id);
@@ -44,7 +45,7 @@ export const POST = route(async (request, ctx: Context) => {
   const db = adminClient();
   const slug = input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!slug) throw new HttpError(400, "Use letters or digits in the name.");
-  const { data, error } = await db.from("products").insert({ slug, name: input.name, file_code: input.fileCode, division_slug: input.division, blurb: source.blurb, params: source.params, active: false, sort: source.sort, account_code: source.account_code }).select("id").single();
+  const { data, error } = await db.from("products").insert({ slug, name: input.name, file_code: input.fileCode, division_slug: input.division, blurb: source.blurb, params: source.params, active: false, sort: source.sort, account_code: source.account_code, gst_rate: source.gst_rate }).select("id").single();
   if (error?.code === "23505") throw new HttpError(409, "A product with that name already exists.");
   if (error) throw error;
   must(await db.from("price_rules").insert({ product_id: data.id, ...source.price }).select("product_id"));
