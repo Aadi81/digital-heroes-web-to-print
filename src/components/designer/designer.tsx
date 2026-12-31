@@ -8,6 +8,7 @@ import { ConfigFields, NumberInput, PriceBreakdown, QuantityField } from "@/comp
 import { LiveArt } from "@/components/live-art";
 import { Dialog, ErrorNote } from "@/components/ui";
 import { useFonts } from "@/components/use-fonts";
+import { refreshMe } from "@/lib/me";
 import { api, ApiError, uploadArtwork } from "@/lib/api";
 import { configProblem, formatMoney, quote } from "@/lib/pricing";
 import { placeTemplate, printArea, pullInside, rescale } from "@/lib/print/geometry";
@@ -237,7 +238,7 @@ export function Designer({ product, init, signedIn, revise }: { product: Product
             {revise ? <button type="button" className="btn btn-primary w-full" disabled={!!busy || blocked} onClick={() => guard("revise", async () => { await api(`/api/order-items/${revise.itemId}/revision`, { body: { doc, rows: activeRows } }); router.push(revise.returnTo); router.refresh(); })}>{busy === "revise" ? "Making the proof…" : "Send as a new proof"}</button> : <>
               <p className="mr-auto leading-tight">{price ? <><span key={price.grossPence} className="tick font-display text-xl font-extrabold tabular-nums">{formatMoney(price.grossPence)}</span><span className="block text-sm text-soft">{count.toLocaleString("en-IN")} pieces, inc GST</span></> : <span className="block max-w-44 text-sm font-semibold text-warn">{orderProblem}</span>}</p>
               <button type="button" className="btn btn-quiet px-4" disabled={!!busy || !!sizeProblem || (mode === "upload" && !doc.upload)} onClick={() => guard("save", async () => { await save(); setSaved("Saved to your designs."); })}><Save />{busy === "save" ? "Saving…" : "Save"}</button>
-              <button type="button" className="btn btn-primary px-4 sm:px-5" disabled={!!busy || blocked || !!orderProblem} onClick={() => guard("basket", async () => { const id = await save(); await api("/api/cart", { body: { designId: id, quantity: count } }); router.push("/basket"); router.refresh(); })}><ShoppingBag />{busy === "basket" ? "Adding…" : "Add to basket"}</button></>}
+              <button type="button" className="btn btn-primary px-4 sm:px-5" disabled={!!busy || blocked || !!orderProblem} onClick={() => guard("basket", async () => { const id = await save(); await api("/api/cart", { body: { designId: id, quantity: count } }); router.push("/basket"); router.refresh(); void refreshMe(); })}><ShoppingBag />{busy === "basket" ? "Adding…" : "Add to basket"}</button></>}
           </div>
         </section>
       </div>

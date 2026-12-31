@@ -29,6 +29,16 @@ try {
   await page.getByLabel(/^Width/).fill("9999");
   check("impossible sizes are explained", await page.getByText("Width must be between").isVisible());
 
+  await page.goto("/work");
+  await page.getByRole("link", { name: "Trophies", exact: true }).first().click();
+  await page.waitForURL(/family=/);
+  await page.locator("a[aria-current=page]", { hasText: "Trophies" }).last().waitFor();
+  const shown = await page.locator("#work-items li:visible").count(), all = await page.locator("#work-items li").count();
+  check("the gallery filters by product family", shown > 0 && shown < all, `${shown} of ${all}`);
+  await page.goto("/products/race-bibs?w=150&h=150&qty=40");
+  await page.waitForFunction(() => document.querySelector("#main a[href^='/design/race-bibs?w=150']"), null, { timeout: 8000 });
+  check("a product link keeps its size and quantity", (await page.locator("#main a[href^='/design/race-bibs?w=150']").first().getAttribute("href")).includes("qty=40"));
+
   await page.goto("/design/race-bibs?w=210&h=200&qty=100");
   const box = page.getByRole("button", { name: "Text: {{number}}" });
   await box.waitFor();
@@ -62,6 +72,7 @@ try {
   check("signup works and the visitor's design survives it", true);
   await page.getByRole("button", { name: "Add to basket" }).click();
   await page.waitForURL(/basket/);
+  check("the header counts the basket", await page.getByRole("link", { name: "Basket, 1 item", exact: true }).waitFor({ timeout: 8000 }).then(() => true, () => false));
   await page.getByRole("link", { name: "Go to checkout" }).click();
   await page.waitForURL(/checkout/);
   await page.getByLabel("Address", { exact: true }).fill("1 MG Road"); await page.getByLabel("Town or city").fill("Pune"); await page.getByLabel("State").selectOption("Maharashtra"); await page.getByLabel("PIN code").fill("411001");

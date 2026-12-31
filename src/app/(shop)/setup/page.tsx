@@ -5,6 +5,9 @@ import { isSetUp } from "@/server/services/setup";
 
 export const metadata: Metadata = { title: "Set up", robots: { index: false } };
 
+/** Always asks the database, never a prebuilt copy. */
+export const dynamic = "force-dynamic";
+
 export default async function Setup() {
   let state: "ready" | "done" | "no-database" = "ready";
   try { if (await isSetUp()) state = "done"; } catch (error) { console.error("[setup]", error); state = "no-database"; }

@@ -13,6 +13,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await getCatalogue()).divisions.find((d) => d.slug === slug)?.name };
 }
 
+/** Built ahead of time and served from the CDN. Staff edits refresh them through the catalogue tag. */
+export async function generateStaticParams() { return (await getCatalogue()).divisions.map(({ slug }) => ({ slug })); }
+
 export default async function DivisionPage({ params }: Props) {
   const { slug } = await params;
   const { divisions, products, gallery } = await getCatalogue();

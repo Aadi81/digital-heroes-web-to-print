@@ -2,8 +2,8 @@
 
 import { FileUp, PencilRuler } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { toQuery } from "@/lib/config-query";
+import { useEffect, useState, type ReactNode } from "react";
+import { fromQuery, toQuery } from "@/lib/config-query";
 import { configProblem } from "@/lib/pricing";
 import { placeTemplate, printArea } from "@/lib/print/geometry";
 import type { Config, Product } from "@/lib/types";
@@ -16,9 +16,15 @@ export function ProductConfig({ product, initial, fallback }: { product: Product
   const [config, setConfig] = useState(initial.config);
   const [quantity, setQuantity] = useState(initial.quantity);
   const [template, setTemplate] = useState(0);
-  const { fonts } = useFonts();
-  const valid = !configProblem(product, config);
   const [lastValid, setLastValid] = useState(initial.config);
+  const { fonts } = useFonts();
+  // The page is prebuilt with the default size; a link can carry another one.
+  useEffect(() => {
+    if (!location.search) return;
+    const linked = fromQuery(product, Object.fromEntries(new URLSearchParams(location.search)));
+    setConfig(linked.config); setLastValid(linked.config); setQuantity(linked.quantity);
+  }, [product]);
+  const valid = !configProblem(product, config);
   const shown = valid ? config : lastValid;
   const chosen = product.templates[template];
   const place = (c: Config, i = template) => { let n = 0; const doc = product.templates[i].doc; return { ...doc, elements: placeTemplate(doc.elements, printArea(c, product.params), () => `t${n++}`) }; };

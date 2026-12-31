@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { refreshMe } from "@/lib/me";
 
 /** Inline error, announced to screen readers. */
 export function ErrorNote({ children }: { children?: ReactNode }) {
@@ -41,6 +42,7 @@ export function ActionButton({ path, method = "POST", body = {}, children, busy 
           if (result?.url) { window.location.assign(result.url); return; }
           if (then) router.push(then);
           router.refresh();
+          void refreshMe();
           setState({ busy: false });
         } catch (e) { setState({ busy: false, error: (e as Error).message }); }
       }}>{state.busy ? <><LoaderCircle className="animate-spin" />{busy}</> : children}</button>

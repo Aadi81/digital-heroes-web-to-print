@@ -12,18 +12,28 @@ export interface Session {
   db: SupabaseClient;
 }
 
-/** The current person, from the session cookie or an Authorization: Bearer token. */
+/** Reads the person's id from a token. Nothing trusts it until the token's signature has been checked. */
+function subject(token: string | undefined): string | null {
+  try { return JSON.parse(Buffer.from(token!.split(".")[1], "base64url").toString()).sub ?? null; } catch { return null; }
+}
+
+/**
+ * The current person, from the session cookie or an Authorization: Bearer token.
+ * The signature check and the profile lookup run together, so a page waits for one round trip, not three.
+ */
 export const getSession = cache(async (): Promise<Session | null> => {
   const bearer = (await headers()).get("authorization")?.match(/^Bearer (.+)$/)?.[1];
   const db = bearer ? bearerClient(bearer) : await userClient();
-  const { data, error } = await db.auth.getClaims(bearer);
-  const userId = data?.claims?.sub;
-  if (error || !userId) return null;
-  const { data: profile } = await db.from("profiles").select("email, full_name, phone, role, suspended").eq("id", userId).maybeSingle();
-  if (!profile || profile.suspended) return null;
-  const { data: member } = await db.from("account_members").select("account_id").eq("user_id", userId).order("account_id").limit(1).maybeSingle();
-  if (!member) return null;
-  return { userId, email: profile.email, name: profile.full_name, phone: profile.phone, role: profile.role, accountId: member.account_id, db };
+  const claimed = subject(bearer ?? (await db.auth.getSession()).data.session?.access_token);
+  if (!claimed) return null;
+  const [{ data, error }, { data: profile }] = await Promise.all([
+    db.auth.getClaims(bearer),
+    db.from("profiles").select("email, full_name, phone, role, suspended, account_members(account_id)").eq("id", claimed).maybeSingle(),
+  ]);
+  if (error || data?.claims?.sub !== claimed || !profile || profile.suspended) return null;
+  const accountId = profile.account_members.map((m) => m.account_id as string).sort()[0];
+  if (!accountId) return null;
+  return { userId: claimed, email: profile.email, name: profile.full_name, phone: profile.phone, role: profile.role, accountId, db };
 });
 
 /** For pages: sends visitors to the login form and back again afterwards. */

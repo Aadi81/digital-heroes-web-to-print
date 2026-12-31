@@ -4,11 +4,13 @@ import { ArrowRight, Calculator, ChevronDown, Factory, Images, LogIn, Menu, Pack
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useMe } from "@/lib/me";
 import { DivisionIcon } from "./icons";
 
-interface Props { user: { name: string; admin: boolean } | null; basket: number; divisions: { slug: string; name: string; blurb: string }[] }
+interface Props { divisions: { slug: string; name: string; blurb: string }[] }
 
-export function SiteNav({ user, basket, divisions }: Props) {
+export function SiteNav({ divisions }: Props) {
+  const user = useMe(), basket = user?.basket ?? 0;
   const path = usePathname();
   const [open, setOpen] = useState<"menu" | "products" | null>(null);
   const products = useRef<HTMLDivElement>(null), closing = useRef<ReturnType<typeof setTimeout>>(undefined);

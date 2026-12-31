@@ -15,12 +15,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: product?.name, description: product?.blurb };
 }
 
-export default async function ProductPage({ params, searchParams }: Props) {
+/** Built ahead of time and served from the CDN. Staff edits refresh them through the catalogue tag. */
+export async function generateStaticParams() { return (await getCatalogue()).products.map(({ slug }) => ({ slug })); }
+
+export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const { products, divisions } = await getCatalogue();
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
-  const division = divisions.find((d) => d.slug === product.division_slug), initial = fromQuery(product, await searchParams), p = product.params;
+  const division = divisions.find((d) => d.slug === product.division_slug), initial = fromQuery(product, {}), p = product.params;
   // Same division first, then its neighbours in the catalogue.
   const others = [...products.filter((x) => x.division_slug === product.division_slug), ...products.slice(products.indexOf(product) + 1), ...products].filter((x, i, all) => x.id !== product.id && all.indexOf(x) === i).slice(0, 3);
   const specs = [["Sizes", `${p.size.min_w} × ${p.size.min_h} to ${p.size.max_w} × ${p.size.max_h} mm`], ["Bleed", p.bleed_mm ? `${p.bleed_mm} mm on every side` : "Not needed"], ["Safe margin", `${p.safe_mm} mm`],

@@ -25,6 +25,7 @@ You need a **new** Supabase project and a **new** Vercel account.
 
    Stripe and email variables are optional. [`.env.example`](.env.example) lists them all.
 3. **First run.** Open `/setup` on the live site and enter your setup token. Choose the admin and test customer passwords. The page can also add six sample orders, and it closes itself afterwards.
+   **Speed:** [`vercel.json`](vercel.json) runs the server in Mumbai (`bom1`). Keep it in the same region as your Supabase project: if yours is not `ap-south-1`, change the code to the nearest [Vercel region](https://vercel.com/docs/regions).
 4. **Check it.** Work through the testing list at the end of this file.
 
 **Stripe:** set `STRIPE_SECRET_KEY` to a test key and redeploy. The test payment page disappears and Stripe Checkout takes over. For webhooks, send `checkout.session.completed` and `checkout.session.async_payment_succeeded` to `/api/webhooks/stripe`, and set `STRIPE_WEBHOOK_SECRET`.

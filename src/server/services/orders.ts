@@ -83,13 +83,10 @@ export interface OrderBundle { order: Order; items: OrderItem[]; proofs: Proof[]
 /** Loads through the session's own database access, so nobody can open someone else's order. */
 export async function loadOrder(session: Session, idOrNumber: string): Promise<OrderBundle> {
   const column = /^SF-\d+$/.test(idOrNumber) ? "order_no" : "id";
-  const { data: order } = await session.db.from("orders").select("*").eq(column, idOrNumber).maybeSingle();
-  if (!order) throw new HttpError(404, "We couldn't find that order.");
-  const [items, proofs] = await Promise.all([
-    session.db.from("order_items").select("*").eq("order_id", order.id).order("line_no"),
-    session.db.from("proofs").select("*").eq("order_id", order.id).order("version", { ascending: false }),
-  ]);
-  return { order: { ...order, vat_rate: Number(order.vat_rate) }, items: must(items) as OrderItem[], proofs: must(proofs) as Proof[] };
+  const { data } = await session.db.from("orders").select("*, items:order_items(*), proofs(*)").eq(column, idOrNumber).order("line_no", { referencedTable: "items" }).order("version", { referencedTable: "proofs", ascending: false }).maybeSingle();
+  if (!data) throw new HttpError(404, "We couldn't find that order.");
+  const { items, proofs, ...order } = data;
+  return { order: { ...order, vat_rate: Number(order.vat_rate) }, items: items as OrderItem[], proofs: proofs as Proof[] };
 }
 
 /** Called by every payment route. Only the first confirmation does the work, so retries are safe. */

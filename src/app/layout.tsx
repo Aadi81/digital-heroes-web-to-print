@@ -11,9 +11,6 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#eceef0" };
 
-// Pages read the session cookie; the catalogue behind them is cached (see services/catalogue.ts).
-export const dynamic = "force-dynamic";
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" data-scroll-behavior="smooth" className={`${head.variable} ${text.variable}`}><body className="flex min-h-dvh flex-col antialiased">{children}</body></html>;
 }

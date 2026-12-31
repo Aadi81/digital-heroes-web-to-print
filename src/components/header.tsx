@@ -1,6 +1,5 @@
 import { BadgeCheck, Calculator, FolderOpen, Images, Package, Settings, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { getSession } from "@/server/auth";
 import { getCatalogue } from "@/server/services/catalogue";
 import { DivisionIcon } from "./icons";
 import { SiteNav } from "./site-nav";
@@ -17,13 +16,11 @@ export function Logo() {
 const divisionsOf = async () => (await getCatalogue().catch(() => null))?.divisions ?? [];
 
 export async function Header() {
-  const [session, divisions] = await Promise.all([getSession().catch(() => null), divisionsOf()]);
-  let basket = 0;
-  if (session) basket = (await session.db.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", session.userId)).count ?? 0;
+  const divisions = await divisionsOf();
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur print:hidden">
+    <header className="site-header sticky top-0 z-40 border-b border-line bg-paper print:hidden">
       <div className="wrap relative flex h-16 items-center"><Link href="/" aria-label="Sixfold home" className="-mx-2 rounded-md px-2 py-2"><Logo /></Link>
-        <SiteNav user={session ? { name: session.name, admin: session.role === "admin" } : null} basket={basket} divisions={divisions.map(({ slug, name, blurb }) => ({ slug, name, blurb }))} /></div>
+        <SiteNav divisions={divisions.map(({ slug, name, blurb }) => ({ slug, name, blurb }))} /></div>
     </header>
   );
 }

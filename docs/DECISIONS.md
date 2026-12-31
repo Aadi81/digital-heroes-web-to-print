@@ -23,3 +23,5 @@
 | Email confirmation at signup | Off | A first order shouldn't wait for an email. Turn it on before real trading |
 | AI files | Accepted when saved with PDF compatibility, which is Illustrator's default | Others contain no readable artwork. The error says how to fix it |
 | Payment without a Stripe key | A labelled test page that takes no card details, only when `ENABLE_TEST_PAYMENTS` is on | New Stripe accounts are invite-only in India |
+| Speed | Public pages are built ahead and served from the CDN, and staff edits refresh them. Account and production pages are always live | Clicks on public pages don't wait for the database, and nobody sees another person's data in a cached page |
+| Header login state | Filled in by the browser from `/api/me` | It lets public pages be the same file for everyone. Permissions are still checked on the server |

@@ -14,5 +14,7 @@ export async function Art({ product, config, doc, title, row = SAMPLE_ROW, fract
   let n = 0;
   const placed = fractions ? { ...doc, elements: placeTemplate(doc.elements, printArea(config, product.params), () => `e${n++}`) } : doc;
   const svg = mockupSvg({ uid: nextUid(), doc: placed, config, params: product.params, fonts: await serverFonts(), row, title, href: (p) => hrefs?.[p] });
-  return <div className={`art ${className}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+  // A hundredth of a millimetre is finer than any screen, and makes pages about a sixth lighter. Links are left alone.
+  const light = hrefs ? svg : svg.replace(/(\.\d\d)\d+/g, "$1");
+  return <div className={`art ${className}`} dangerouslySetInnerHTML={{ __html: light }} />;
 }

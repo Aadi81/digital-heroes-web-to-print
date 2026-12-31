@@ -22,4 +22,5 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|fonts/|icon|api/webhooks|.*\\.(?:svg|png|ico|ttf)$).*)"] };
+// Only the parts of the site that use the session. Public pages go straight from the CDN to the visitor.
+export const config = { matcher: ["/account/:path*", "/admin/:path*", "/basket", "/checkout", "/design/:path*", "/pay/:path*", "/login", "/signup", "/api/((?!webhooks).*)"] };
